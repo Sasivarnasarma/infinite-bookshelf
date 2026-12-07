@@ -149,7 +149,35 @@ def test_section_streams_deltas_with_book_context(clients):
     user_message = sent["messages"][1]["content"]
     assert "<-- THIS SECTION" in user_message
     assert "First chapter text." in user_message  # Earlier section used as context
-    assert sent["max_tokens"] == 4000  # "short" length budget
+    assert "about 500 words" in sent["messages"][0]["content"]
+    assert "max_tokens" not in sent and "max_completion_tokens" not in sent
+
+
+@pytest.mark.parametrize("finish_reason", ["stop", "length"])
+def test_medium_section_streams_past_old_token_cap(monkeypatch, finish_reason):
+    text = "Word " * 6500 + "end."
+
+    class LongSectionClient(FakeClient):
+        def create(self, **kwargs):
+            self.requests.append(kwargs)
+            choice = SimpleNamespace(delta=SimpleNamespace(content=text), finish_reason=finish_reason)
+            usage = SimpleNamespace(prompt_tokens=10, completion_tokens=6502)
+            return iter([SimpleNamespace(choices=[choice], usage=None), SimpleNamespace(choices=[], usage=usage)])
+
+    client = LongSectionClient()
+    monkeypatch.setattr(app_module, "create_llm_client", lambda *a, **k: client)
+    body = section_body(model=choice("o4-mini"), options={**OPTIONS, "section_length": "medium"})
+    events = sse(make_client().post("/api/sections/stream", json=body))
+
+    sent = client.requests[0]
+    assert "about 1000 words" in sent["messages"][0]["content"]
+    assert "max_tokens" not in sent and "max_completion_tokens" not in sent
+    assert "".join(data["text"] for name, data in events if name == "delta") == text
+    if finish_reason == "stop":
+        assert events[-1][0] == "done"
+    else:
+        assert events[-1][0] == "error"
+        assert events[-1][1]["code"] == "output_limit"
 
 
 def test_section_summary_is_sent_as_its_own_event_and_used_as_context(monkeypatch):
@@ -182,7 +210,9 @@ def test_section_summary_is_sent_as_its_own_event_and_used_as_context(monkeypatc
 def test_section_rewrite_sends_note_and_previous_text(clients):
     body = section_body(revision={"note": "Add an example", "previous": "Old version"})
     sse(make_client().post("/api/sections/stream", json=body))
-    user_message = clients[0].requests[0]["messages"][1]["content"]
+    sent = clients[0].requests[0]
+    assert "max_tokens" not in sent and "max_completion_tokens" not in sent
+    user_message = sent["messages"][1]["content"]
     assert "Requested changes: Add an example" in user_message and "Old version" in user_message
 
 

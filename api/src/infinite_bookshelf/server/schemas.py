@@ -190,7 +190,7 @@ class ErrorDetail(BaseModel):
         description=(
             "Machine-readable reason: `invalid_input`, `endpoint_not_allowed`, `rate_limited`, `too_large`, "
             "`not_found`, or from the provider: `auth`, `rate_limit`, `quota`, `model_unavailable`, `model_busy`, "
-            "`bad_request`, `connection`, `timeout`, `empty_response`, `outline`, `generation_error`."
+            "`bad_request`, `connection`, `timeout`, `empty_response`, `output_limit`, `outline`, `generation_error`."
         ),
         examples=["auth"],
     )

@@ -371,7 +371,7 @@ def create_app(settings: Settings = None) -> FastAPI:
             providers=presets,
             allow_custom_endpoints=settings.allow_custom_endpoints,
             allow_private_endpoints=settings.allow_private_endpoints,
-            section_lengths={name: words for name, (words, _) in SECTION_LENGTHS.items()},
+            section_lengths=SECTION_LENGTHS,
         )
 
     @api.post(

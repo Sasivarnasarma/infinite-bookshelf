@@ -13,13 +13,8 @@ from typing import Any
 
 from .book import Book, section_key
 
-# Section length presets: (target words, max output tokens). The token budget leaves headroom
-# above the target, including for reasoning models that spend tokens thinking first.
-SECTION_LENGTHS: dict[str, tuple[int, int]] = {
-    "short": (500, 4000),
-    "medium": (1000, 6000),
-    "long": (2000, 10000),
-}
+# Approximate word targets for the prompt.
+SECTION_LENGTHS: dict[str, int] = {"short": 500, "medium": 1000, "long": 2000}
 DEFAULT_SECTION_LENGTH = "medium"
 
 
@@ -36,7 +31,7 @@ class BookOptions:
     section_length: str = DEFAULT_SECTION_LENGTH
 
     @property
-    def length_preset(self) -> tuple[int, int]:
+    def length_preset(self) -> int:
         return SECTION_LENGTHS.get(self.section_length, SECTION_LENGTHS[DEFAULT_SECTION_LENGTH])
 
     def extra_context(self) -> str:
@@ -71,15 +66,13 @@ def section_inputs(
     prompt = " > ".join(node.path)
     if node.description:
         prompt += f": {node.description}"
-    target_words, max_tokens = options.length_preset
     return {
         "prompt": prompt,
         "additional_instructions": options.extra_context(),
-        "max_tokens": max_tokens,
         "book_title": book.book_title,
         "outline": book.outline_text(key),
         "context": book.context_digest(key),
-        "target_words": target_words,
+        "target_words": options.length_preset,
         "revision_note": revision_note,
         "previous_text": previous_text,
     }

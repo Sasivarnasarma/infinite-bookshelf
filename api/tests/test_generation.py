@@ -28,7 +28,7 @@ def test_section_inputs_carry_outline_context_and_length():
     assert inputs["book_title"] == "My Book"
     assert "<-- THIS SECTION" in inputs["outline"]
     assert "Chapter one text." in inputs["context"]
-    assert (inputs["target_words"], inputs["max_tokens"]) == SECTION_LENGTHS["long"]
+    assert inputs["target_words"] == SECTION_LENGTHS["long"]
     assert inputs["additional_instructions"] == "Be practical"
     assert inputs["revision_note"] is None
 
