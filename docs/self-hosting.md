@@ -85,7 +85,7 @@ To build the image yourself: `docker build -t infinite-bookshelf .`
 A multi-stage build ([`Dockerfile`](../Dockerfile)):
 
 1. **Node 24** builds the web app into static files.
-2. **Python 3.15 (slim)** installs the API with [uv], plus Pango, HarfBuzz and DejaVu fonts for PDF
+2. **Python 3.12 (slim)** installs the API with [uv], plus Pango, HarfBuzz and DejaVu fonts for PDF
    export, then copies in the built web app.
 
 The container runs as an unprivileged user (`bookshelf`, uid 1000), listens on `0.0.0.0:9752`, and
