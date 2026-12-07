@@ -4,6 +4,31 @@ All notable changes to Infinite Bookshelf are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.1] - 2026-12-07
+
+### Added
+
+- Rename a book from its book page.
+
+### Changed
+
+- Short, Medium, and Long remain approximate word targets. Section writing and rewrites can run
+  longer within the provider's generation limits.
+
+### Fixed
+
+- When a provider reports that it hit its generation limit, the section stays unfinished and the
+  reader shows an error.
+- Rewrites have a Stop button next to their status. Before the first words arrive, the reader
+  shows "Waiting for the model" or "Thinking".
+- Popovers scroll within the available space on short screens.
+- Generated titles can include normal punctuation, including a colon before a subtitle.
+
+### Security
+
+- Updated React Router to 8.5.3, Brotli to 1.2.1, OpenTelemetry API to 1.45.2, and Pillow to 13.0.0
+  to address dependency audit findings.
+
 ## [1.1.0] - 2026-10-09
 
 Long books that build on themselves, thinking models handled properly, and better rewrites. Nothing
@@ -138,6 +163,7 @@ can be shared without keeping anyone's data.
 The final release of the original Streamlit edition. See the
 [release notes](https://github.com/Sasivarnasarma/infinite-bookshelf/releases/tag/v0.5.0).
 
+[1.1.1]: https://github.com/Sasivarnasarma/infinite-bookshelf/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/Sasivarnasarma/infinite-bookshelf/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/Sasivarnasarma/infinite-bookshelf/compare/v0.5.0...v1.0.0
 [0.5.0]: https://github.com/Sasivarnasarma/infinite-bookshelf/releases/tag/v0.5.0
