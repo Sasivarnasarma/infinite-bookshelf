@@ -260,7 +260,9 @@ exports still answer straight away.
 Every provider is called through the OpenAI Python SDK, so anything that speaks the Chat Completions
 API works. `client.chat_completion` smooths over the differences:
 
-- **Reasoning models** (`o1`-style, `gpt-5`, `gpt-6`) get `max_completion_tokens` and no
+- **Section length** gives the model an approximate word target. Section writing and rewrites
+  use the provider's generation limits.
+- **Reasoning models** (`o1`-style, `gpt-5`, `gpt-6`) get `max_completion_tokens` when a token limit is set and no
   `temperature` up front.
 - **Rejected parameters:** if a provider refuses an optional one (`stream_options`,
   `response_format`, `temperature`, `max_tokens`), it is dropped or renamed and the request retried.
@@ -285,6 +287,7 @@ Gemini and OpenRouter error bodies); `detail` keeps the full error, which the we
 | `connection`           | Provider couldn't be reached, or redirected |                      |
 | `timeout`              | Provider stopped answering (after 3 min)    |                      |
 | `empty_response`       | Model finished without writing any text     |                      |
+| `output_limit`         | Model reached its generation limit          |                      |
 | `outline`              | The outline couldn't be parsed              |                      |
 | `generation_error`     | Anything else from the provider             |                      |
 | `invalid_input`        | The request itself is wrong                 |                      |

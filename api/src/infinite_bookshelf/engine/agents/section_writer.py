@@ -7,7 +7,7 @@ from collections.abc import Generator
 from typing import Any
 
 from ..client import chat_completion
-from ..errors import EmptyResponseError, classify_api_error
+from ..errors import EmptyResponseError, OutputLimitError, classify_api_error
 from ..stats import GenerationStatistics
 from ..summary import SUMMARY_CLOSE, SUMMARY_OPEN, SectionSummary, SummarySplitter
 from ..thinking import ThinkingFilter, reasoning_delta
@@ -45,7 +45,7 @@ def build_section_messages(
         "heading or bold line that repeats or rephrases the title. Output only the section text.",
     ]
     if target_words:
-        system.append(f"Aim for about {target_words} words.")
+        system.append(f"Aim for about {target_words} words. Finish the section naturally if it needs to run longer.")
     system.append(
         f"After the section, on a line of its own, add {SUMMARY_OPEN}2-3 sentences on what this section "
         f"covered: its key ideas, terms and examples{SUMMARY_CLOSE}. Readers don't see it; later sections "
@@ -80,7 +80,7 @@ def generate_section(
     model: str,
     llm_client,
     request_delay: float = 0.0,
-    max_tokens: int = 8000,
+    max_tokens: int | None = None,
     **context: Any,
 ) -> Generator[Any, None, None]:
     """
@@ -100,20 +100,22 @@ def generate_section(
     usage = None
     output_chars = 0
 
+    token_limit = {} if max_tokens is None else {"max_tokens": max_tokens}
     stream = chat_completion(
         llm_client,
         model=model,
         messages=messages,
         temperature=0.3,
-        max_tokens=max_tokens,
         stream=True,
         stream_options={"include_usage": True},
+        **token_limit,
     )
 
     thinking = ThinkingFilter()
     splitter = SummarySplitter()
     said_thinking = False
     shown_chars = 0
+    hit_output_limit = False
 
     def shown(text: str) -> str:
         # The section's text, without reasoning or the summary, and starting at its first word
@@ -127,7 +129,10 @@ def generate_section(
     try:
         for chunk in stream:
             if chunk.choices:
-                delta = chunk.choices[0].delta
+                choice = chunk.choices[0]
+                if getattr(choice, "finish_reason", None) == "length":
+                    hit_output_limit = True
+                delta = choice.delta
                 tokens = delta.content
                 if tokens:
                     if first_token_time is None:
@@ -150,6 +155,8 @@ def generate_section(
     shown_chars += len(tail)
     if text := rest + tail:
         yield text
+    if hit_output_limit:
+        raise OutputLimitError(f"{model} reached its generation limit before finishing the section.")
     if not shown_chars:
         raise EmptyResponseError(f"{model} finished section '{prompt}' without writing any text.")
 

@@ -114,7 +114,7 @@ class BookReport:
 def measure_book(book: dict[str, Any]) -> BookReport:
     """Measures one book from a backup (the web app's Book object)."""
     length = (book.get("options") or {}).get("sectionLength") or DEFAULT_SECTION_LENGTH
-    target = SECTION_LENGTHS.get(length, SECTION_LENGTHS[DEFAULT_SECTION_LENGTH])[0]
+    target = SECTION_LENGTHS.get(length, SECTION_LENGTHS[DEFAULT_SECTION_LENGTH])
     report = BookReport(title=book.get("title", ""), section_length=length, target=target)
     written = book.get("sections") or {}
 

@@ -107,8 +107,16 @@ class EmptyResponseError(InfiniteBookshelfError):
     title = "The model wrote nothing"
     default_hint = (
         "Reasoning models can spend their whole budget thinking before they write. "
-        "Try a longer section length, or another model, then try again."
+        "Try again or switch to another model."
     )
+
+
+class OutputLimitError(InfiniteBookshelfError):
+    """Raised when a provider reports that it reached its generation limit."""
+
+    code = "output_limit"
+    title = "The model reached its generation limit"
+    default_hint = "Try a model with more room for output, or ask for a shorter section."
 
 
 class StructureGenerationError(InfiniteBookshelfError):
